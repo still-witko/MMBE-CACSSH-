@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dangler (MMBE-CACSSH) Light Panel</title>
+<title>Dangler Light Panel (MMBE-CACSSH)</title>
 <meta name="claude:search" content="A full-screen white light panel for backlighting film negative sheets while photographing them off a monitor. Companion to a 3D-printed monitor hanger called The Dangler (Project MMBE-CACSSH). Drag and resize a white box on a black screen so no light spills, and nudge the white toward blue, yellow, green or magenta with two sliders. Scan mode hides the controls. Also called a light table or lightbox page.">
 <style>
 :root{--ink:#292927;--mute:#6b665c;--panel:#F4ECD4;--line:#d3c8a6;--accent:#292927}
@@ -53,6 +53,9 @@ body.setup.min #tab{display:block}
 #sw{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);flex:none}
 #hex{font-variant-numeric:tabular-nums}
 .small{font-size:12px;color:var(--mute)}
+.copyright a{color:inherit;text-decoration:underline}
+.copyright a:hover{color:var(--ink)}
+.copyright{margin:18px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:11px;line-height:1.4;color:var(--mute)}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(30,30,36,.92);color:#ddd;padding:8px 14px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .4s;pointer-events:none;z-index:6}
 #toast.on{opacity:1}
 </style>
@@ -66,13 +69,12 @@ body.setup.min #tab{display:block}
 </div>
 
 <aside id="panel">
-  <div class="top"><h1> (MMBE-CACSSH) Dangler Light Panel</h1><button id="x" aria-label="Close controls" title="Close controls (C)">&times;</button></div>
-  <p class="desc">The DLP was created as part of the Project MMBE-CACSSH "Dangler" initiative.  MMBE-CACSSH is an engineered mounting frame that suspends a negative sheet in front of your monitor, allowing for quick & easy reference "contact sheets". <BR>
-</BR>No Dangler (files coming soon)? You can also just tape your negative sheet to the screen. Use low-tack painter's masking tape.</p>
+  <div class="top"><h1>Dangler Light Panel (MMBE-CACSSH)</h1><button id="x" aria-label="Close controls" title="Close controls (C)">&times;</button></div>
+  <p class="desc">The DLP was created as part of the Project MMBE-CACSSH "Dangler" initiative. MMBE-CACSSH is an engineered mounting frame that suspends a negative sheet in front of your monitor, allowing for quick &amp; easy reference "contact sheets".<br><br>No Dangler (files coming soon)? You can also just tape your negative sheet to the screen. Use low-tack painter's masking tape.</p>
 
-  <h2><b>How to use it:</b></h2>
+  <h2>How to use it:</h2>
   <ul>
-    <li>Dangle, or tape,  your negative storage sheet on your monitor.Drag the white box over your negative sheet. Drag its edges or corners to resize it. Arrow keys nudge it (Shift for bigger steps).</li>
+    <li>Dangle, or tape, your negative storage sheet on your monitor. Drag the white box over your negative sheet. Drag its edges or corners to resize it. Arrow keys nudge it (Shift for bigger steps).</li>
     <li><b>Scan mode (H)</b> hides this panel and the box outline, leaving only the white box on black. Press H or Esc to bring the controls back. It also keeps your screen from dimming or sleeping.</li>
     <li><b>Full screen (F)</b> hides your browser's tabs and toolbars. Press F or Esc to leave it. Use both together when you scan.</li>
   </ul>
@@ -94,14 +96,11 @@ body.setup.min #tab{display:block}
     <button id="scan" class="go">Scan mode (H)</button>
     <button id="fs">Full screen (F)</button>
   </div>
+
+  <p class="copyright"><i>Project: The Monitor Mounted Backlit Emulsion-Coated Acetate Contact Sheet Scanning Hanger<br>Copyright 2026 <a href="https://stillwitko.com" target="_blank" rel="noopener">Still_Witko Photography</a></i></p>
 </aside>
 <button id="tab" title="Show controls (C)">Controls</button>
 <div id="toast"></div>
-   
-
-  <p class="copyright"><i>Project: The Monitor-Mounted Backlit Emulsion-Coated Acetate Contact Sheet Scanning Hanger<br>
-    Copyright 2026 Still_Witko Photography</i></p>
-
 
 <script>
 (function(){
