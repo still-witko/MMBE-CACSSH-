@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Negative scan light panel</title>
+<meta name="claude:search" content="A full-screen white light panel for backlighting film negatives while photographing them off a monitor. Two sliders nudge the white toward blue or yellow and toward green or magenta, and a draggable, resizable box sized in millimetres keeps the rest of the screen black so no light spills around the frame. Dark control panel, scan mode that hides all controls. Also called a light table or lightbox page.">
+<style>
+:root{--ink:#ececf0;--mute:#9a9aa6;--panel:#17171b;--line:#2c2c34;--accent:#6ea8ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#box{position:absolute;background:#fff;touch-action:none}
+body.setup #box{cursor:move;outline:1px dashed rgba(110,168,255,.9);outline-offset:0}
+body:not(.setup){cursor:none}
+.h{position:absolute;width:14px;height:14px;background:#fff;border:2px solid #1a73e8;border-radius:3px;display:none;touch-action:none}
+body.setup .h{display:block}
+.h[data-dir=n]{left:calc(50% - 7px);top:-7px;cursor:ns-resize}
+.h[data-dir=s]{left:calc(50% - 7px);bottom:-7px;cursor:ns-resize}
+.h[data-dir=w]{top:calc(50% - 7px);left:-7px;cursor:ew-resize}
+.h[data-dir=e]{top:calc(50% - 7px);right:-7px;cursor:ew-resize}
+.h[data-dir=nw]{top:-7px;left:-7px;cursor:nwse-resize}
+.h[data-dir=se]{bottom:-7px;right:-7px;cursor:nwse-resize}
+.h[data-dir=ne]{top:-7px;right:-7px;cursor:nesw-resize}
+.h[data-dir=sw]{bottom:-7px;left:-7px;cursor:nesw-resize}
+
+#panel{position:fixed;top:12px;left:12px;width:300px;max-height:calc(100% - 24px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px;display:none;z-index:5;box-shadow:0 6px 30px rgba(0,0,0,.6)}
+body.setup #panel{display:block}
+body.setup.min #panel{display:none}
+.top{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+.top h1{margin:0}
+#x{padding:0 9px 2px;font-size:20px;line-height:1.3}
+#tab{position:fixed;top:12px;left:12px;z-index:5;display:none;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;box-shadow:0 4px 18px rgba(0,0,0,.6)}
+body.setup.min #tab{display:block}
+h1{font-size:15px;margin:0 0 10px;font-weight:650}
+h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:14px 0 6px;font-weight:600}
+.row{display:flex;align-items:center;gap:8px;margin:6px 0}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:2px}
+input[type=range]{width:100%;height:14px;margin:2px 0;-webkit-appearance:none;appearance:none;border-radius:7px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid #222;box-shadow:0 0 0 1px #fff}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #222}
+#by{background:linear-gradient(90deg,#3a6bff,#c9d3ff 40%,#fff 50%,#fff3a8 60%,#ffd21a)}
+#gm{background:linear-gradient(90deg,#17b34a,#c7f0d3 40%,#fff 50%,#f6c8ee 60%,#e21cc1)}
+input[type=number]{width:78px;background:#0f0f12;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 6px;font:inherit}
+label{color:var(--mute);font-size:12px}
+button{background:#25252d;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;cursor:pointer}
+button:hover{background:#2f2f39}
+button.go{background:var(--accent);color:#06101f;border-color:var(--accent);font-weight:650}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+#sw{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);flex:none}
+#hex{font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--mute);margin:10px 0 0}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(30,30,36,.92);color:#ddd;padding:8px 14px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .4s;pointer-events:none;z-index:6}
+#toast.on{opacity:1}
+</style>
+</head>
+<body class="setup">
+
+<div id="box">
+  <i class="h" data-dir="nw"></i><i class="h" data-dir="n"></i><i class="h" data-dir="ne"></i>
+  <i class="h" data-dir="w"></i><i class="h" data-dir="e"></i>
+  <i class="h" data-dir="sw"></i><i class="h" data-dir="s"></i><i class="h" data-dir="se"></i>
+</div>
+
+<aside id="panel">
+  <div class="top"><h1>Negative scan light panel</h1><button id="x" aria-label="Close controls" title="Close controls (C)">&times;</button></div>
+
+  <h2>White balance</h2>
+  <div class="row"><div id="sw"></div><div><div id="hex">#FFFFFF</div><label>0 and 0 is pure white</label></div></div>
+  <input id="by" type="range" min="-100" max="100" step="1" value="0" aria-label="Blue to yellow">
+  <div class="ends"><span>Blue</span><span id="byv">0</span><span>Yellow</span></div>
+  <input id="gm" type="range" min="-100" max="100" step="1" value="0" aria-label="Green to magenta" style="margin-top:10px">
+  <div class="ends"><span>Green</span><span id="gmv">0</span><span>Magenta</span></div>
+  <div class="row"><button id="rc">Reset colour</button></div>
+
+  <h2>Light box (mm)</h2>
+  <div class="row"><label for="wmm">Width</label><input id="wmm" type="number" min="10" step="0.5"><label for="hmm">Height</label><input id="hmm" type="number" min="10" step="0.5"></div>
+  <div class="btns">
+    <button id="p1">Frame window<br><small>213.5 × 278</small></button>
+    <button id="p2">Frame outside<br><small>257.5 × 314</small></button>
+    <button id="rb">Re-centre box (R)</button>
+  </div>
+  <div class="row" style="margin-top:10px"><label for="diag">Monitor diagonal (in)</label><input id="diag" type="number" min="10" max="60" step="0.1"></div>
+  <p class="note">Drag the box to move it, drag its edges or corners to resize. Arrow keys nudge it (Shift for bigger steps). Everything outside the box stays black.</p>
+
+  <h2>Scan</h2>
+  <div class="btns">
+    <button id="scan" class="go">Scan mode (H)</button>
+    <button id="fs">Full screen (F)</button>
+  </div>
+</aside>
+<button id="tab" title="Show controls (C)">Controls</button>
+<div id="toast"></div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var KEY='negative-light-panel-v1';
+  var DEF={by:0,gm:0,diag:27,wmm:213.5,hmm:278,x:null,y:null,min:false};
+  var S=Object.assign({},DEF), drag=null, toastT=0;
+  var box=$('box');
+
+  function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  function ppmm(){return Math.hypot(screen.width,screen.height)/(S.diag*25.4)}
+
+  // white balance: yellow drops blue, blue drops red and green, magenta drops green, green drops red and blue
+  function rgb(){
+    var k=.35,r=1,g=1,b=1,t=S.by/100,m=S.gm/100;
+    if(t>0) b*=1-k*t; else {r*=1+k*t; g*=1+k*t;}
+    if(m>0) g*=1-k*m; else {r*=1+k*m; b*=1+k*m;}
+    return [r,g,b].map(function(v){return Math.round(255*v)});
+  }
+  function hex(c){return '#'+c.map(function(v){return ('0'+v.toString(16)).slice(-2)}).join('').toUpperCase()}
+
+  function centre(){
+    var w=S.wmm*ppmm(), h=S.hmm*ppmm();
+    S.x=Math.round((innerWidth-w)/2); S.y=Math.round((innerHeight-h)/2);
+  }
+  function clamp(){   // never let the box leave the screen completely
+    var p=ppmm(), w=S.wmm*p, h=S.hmm*p, K=60;
+    S.x=Math.min(Math.max(S.x,K-w),innerWidth-K);
+    S.y=Math.min(Math.max(S.y,K-h),innerHeight-K);
+  }
+  function apply(){
+    if(!(S.wmm>=10&&S.wmm<2000)) S.wmm=DEF.wmm;
+    if(!(S.hmm>=10&&S.hmm<2000)) S.hmm=DEF.hmm;
+    if(!(S.diag>=10&&S.diag<=60)) S.diag=DEF.diag;
+    if(S.x==null||S.y==null||!isFinite(S.x)||!isFinite(S.y)) centre();
+    clamp();
+    var p=ppmm(), c=rgb(), col='rgb('+c.join(',')+')';
+    box.style.left=S.x+'px'; box.style.top=S.y+'px';
+    box.style.width=S.wmm*p+'px'; box.style.height=S.hmm*p+'px';
+    box.style.background=col; $('sw').style.background=col; $('hex').textContent=hex(c);
+    $('by').value=S.by; $('gm').value=S.gm; $('byv').textContent=S.by; $('gmv').textContent=S.gm;
+    if(document.activeElement!==$('wmm')) $('wmm').value=+S.wmm.toFixed(1);
+    if(document.activeElement!==$('hmm')) $('hmm').value=+S.hmm.toFixed(1);
+    if(document.activeElement!==$('diag')) $('diag').value=S.diag;
+    try{window.claude&&window.claude.hot&&window.claude.hot.snapshot(function(){return S})}catch(e){}
+  }
+  function toast(msg){
+    var t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastT);
+    toastT=setTimeout(function(){t.classList.remove('on')},2600);
+  }
+  function setMin(on,quiet){
+    S.min=on; document.body.classList.toggle('min',on); save();
+    if(on&&!quiet) toast('Controls minimized. Click Controls or press C to bring them back.');
+  }
+  function setSetup(on){
+    document.body.classList.toggle('setup',on);
+    if(!on) toast('Scan mode. Press H or Esc for the controls.');
+  }
+  function fullscreen(){
+    try{
+      if(document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen().catch(function(){toast('Full screen was blocked here. Press F11 instead.')});
+    }catch(e){toast('Full screen was blocked here. Press F11 instead.')}
+  }
+  function setSize(wmm,hmm){   // keep the box centre where it is
+    var p=ppmm(), cx=S.x+S.wmm*p/2, cy=S.y+S.hmm*p/2;
+    S.wmm=wmm; S.hmm=hmm; S.x=Math.round(cx-wmm*p/2); S.y=Math.round(cy-hmm*p/2);
+  }
+
+  // drag to move or resize
+  box.addEventListener('pointerdown',function(e){
+    if(!document.body.classList.contains('setup')) return;
+    if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
+    var p=ppmm();
+    drag={d:e.target.dataset&&e.target.dataset.dir||'move',sx:e.clientX,sy:e.clientY,x:S.x,y:S.y,w:S.wmm*p,h:S.hmm*p};
+    box.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  function endDrag(){if(drag){drag=null;save()}}
+  function onMove(e){
+    if(!drag) return;
+    if(e.buttons===0){endDrag();return}   // the release happened somewhere we never heard about
+    var dx=e.clientX-drag.sx, dy=e.clientY-drag.sy, d=drag.d, x=drag.x,y=drag.y,w=drag.w,h=drag.h, MIN=20;
+    if(d==='move'){x+=dx;y+=dy}
+    else{
+      if(d.indexOf('e')>-1) w+=dx;
+      if(d.indexOf('s')>-1) h+=dy;
+      if(d.indexOf('w')>-1){w-=dx;x+=dx}
+      if(d.indexOf('n')>-1){h-=dy;y+=dy}
+      if(w<MIN){if(d.indexOf('w')>-1)x-=MIN-w;w=MIN}
+      if(h<MIN){if(d.indexOf('n')>-1)y-=MIN-h;h=MIN}
+    }
+    var p=ppmm(); S.x=Math.round(x);S.y=Math.round(y);S.wmm=w/p;S.hmm=h/p; apply();
+  }
+  addEventListener('pointermove',onMove);
+  addEventListener('pointerup',endDrag); addEventListener('pointercancel',endDrag);
+  addEventListener('blur',endDrag); box.addEventListener('lostpointercapture',endDrag);
+  document.addEventListener('visibilitychange',endDrag);
+
+  // controls
+  $('by').addEventListener('input',function(e){S.by=+e.target.value;apply();save()});
+  $('gm').addEventListener('input',function(e){S.gm=+e.target.value;apply();save()});
+  $('rc').addEventListener('click',function(){S.by=0;S.gm=0;apply();save()});
+  $('wmm').addEventListener('input',function(e){var v=+e.target.value; if(v>=10){setSize(v,S.hmm);apply();save()}});
+  $('hmm').addEventListener('input',function(e){var v=+e.target.value; if(v>=10){setSize(S.wmm,v);apply();save()}});
+  $('diag').addEventListener('input',function(e){var v=+e.target.value; if(v>=10&&v<=60){S.diag=v;apply();save()}});
+  $('p1').addEventListener('click',function(){setSize(213.5,278);apply();save()});
+  $('p2').addEventListener('click',function(){setSize(257.5,314);apply();save()});
+  function recentre(){centre();apply();save()}
+  $('rb').addEventListener('click',recentre);
+  $('scan').addEventListener('click',function(){setSetup(false)});
+  $('x').addEventListener('click',function(){setMin(true)});
+  $('tab').addEventListener('click',function(){setMin(false)});
+  $('fs').addEventListener('click',fullscreen);
+
+  addEventListener('keydown',function(e){
+    var tag=(e.target.tagName||'').toLowerCase(), inField=tag==='input'||tag==='textarea';
+    if(e.key==='Escape'){setSetup(true);return}
+    if(inField) return;
+    var k=e.key.toLowerCase();
+    if(k==='h'){setSetup(!document.body.classList.contains('setup'));return}
+    if(k==='f'){fullscreen();return}
+    if(k==='c'){setMin(!S.min);return}
+    if(k==='r'){recentre();return}
+    var st=e.shiftKey?10:1, m={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];
+    if(m){S.x+=m[0];S.y+=m[1];apply();save();e.preventDefault()}
+  });
+  addEventListener('resize',function(){apply()});
+
+  function start(data){
+    S=Object.assign({},DEF,load(),data||{});
+    document.body.classList.toggle('min',!!S.min);
+    var p=ppmm(), cx=S.x+S.wmm*p/2, cy=S.y+S.hmm*p/2;   // saved box centre off the screen? start centred
+    if(!(cx>0&&cx<innerWidth&&cy>0&&cy<innerHeight)) S.x=S.y=null;
+    apply();
+  }
+  var hot=window.claude&&window.claude.hot;
+  if(hot&&hot.ready) hot.ready(start); else start(hot&&hot.data);
+})();
+</script>
+</body>
+</html>
