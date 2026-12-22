@@ -6,7 +6,7 @@
 <title>Dangler (MMBE-CACSSH) Light Panel</title>
 <meta name="claude:search" content="A full-screen white light panel for backlighting film negative sheets while photographing them off a monitor. Companion to a 3D-printed monitor hanger called The Dangler (Project MMBE-CACSSH). Drag and resize a white box on a black screen so no light spills, and nudge the white toward blue, yellow, green or magenta with two sliders. Scan mode hides the controls. Also called a light table or lightbox page.">
 <style>
-:root{--ink:#ececf0;--mute:#a3a3af;--panel:#17171b;--line:#2c2c34;--accent:#6ea8ff}
+:root{--ink:#292927;--mute:#6b665c;--panel:#F4ECD4;--line:#d3c8a6;--accent:#292927}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -25,7 +25,7 @@ body.setup .h{display:block}
 .h[data-dir=ne]{top:-7px;right:-7px;cursor:nesw-resize}
 .h[data-dir=sw]{bottom:-7px;left:-7px;cursor:nesw-resize}
 
-#panel{position:fixed;top:12px;left:12px;width:340px;max-height:calc(100% - 24px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px;display:none;z-index:5;box-shadow:0 6px 30px rgba(0,0,0,.6)}
+#panel{position:fixed;top:12px;left:12px;width:340px;max-height:calc(100% - 24px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px;display:none;z-index:5;box-shadow:0 6px 30px rgba(0,0,0,.5)}
 body.setup #panel{display:block}
 body.setup.min #panel{display:none}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -39,13 +39,13 @@ li b{color:var(--ink);font-weight:600}
 .row{display:flex;align-items:center;gap:10px;margin:6px 0}
 .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:2px}
 input[type=range]{width:100%;height:14px;margin:2px 0;-webkit-appearance:none;appearance:none;border-radius:7px;outline:none}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid #222;box-shadow:0 0 0 1px #fff}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid #292927;box-shadow:0 0 0 1px #F4ECD4}
 input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #222}
 #by{background:linear-gradient(90deg,#3a6bff,#c9d3ff 40%,#fff 50%,#fff3a8 60%,#ffd21a)}
 #gm{background:linear-gradient(90deg,#17b34a,#c7f0d3 40%,#fff 50%,#f6c8ee 60%,#e21cc1)}
-button{background:#25252d;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;cursor:pointer}
-button:hover{background:#2f2f39}
-button.go{background:var(--accent);color:#06101f;border-color:var(--accent);font-weight:650}
+button{background:#e9dfc0;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;cursor:pointer}
+button:hover{background:#ded3b0}
+button.go{background:var(--accent);color:#F4ECD4;border-color:var(--accent);font-weight:650}
 #x{padding:0 9px 2px;font-size:20px;line-height:1.3}
 #tab{position:fixed;top:12px;left:12px;z-index:5;display:none;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;box-shadow:0 4px 18px rgba(0,0,0,.6)}
 body.setup.min #tab{display:block}
@@ -72,7 +72,7 @@ body.setup.min #tab{display:block}
   <h2>How to use it</h2>
   <ul>
     <li>Drag the white box over your negative sheet. Drag its edges or corners to resize it. Arrow keys nudge it (Shift for bigger steps).</li>
-    <li><b>Scan mode (H)</b> hides this panel and the box outline, leaving only the white box on black. Press H or Esc to bring the controls back.</li>
+    <li><b>Scan mode (H)</b> hides this panel and the box outline, leaving only the white box on black. Press H or Esc to bring the controls back. It also keeps your screen from dimming or sleeping.</li>
     <li><b>Full screen (F)</b> hides your browser's tabs and toolbars. Press F or Esc to leave it. Use both together when you scan.</li>
   </ul>
 
@@ -137,6 +137,15 @@ body.setup.min #tab{display:block}
     $('by').value=S.by; $('gm').value=S.gm; $('byv').textContent=S.by; $('gmv').textContent=S.gm;
     try{window.claude&&window.claude.hot&&window.claude.hot.snapshot(function(){return S})}catch(e){}
   }
+  var wake=null;   // keeps the screen from dimming or sleeping while you scan
+  function keepAwake(){
+    try{
+      if(!navigator.wakeLock||wake) return;
+      navigator.wakeLock.request('screen').then(function(l){
+        wake=l; l.addEventListener('release',function(){wake=null});
+      }).catch(function(){});
+    }catch(e){}
+  }
   function toast(msg){
     var t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastT);
     toastT=setTimeout(function(){t.classList.remove('on')},2600);
@@ -147,7 +156,7 @@ body.setup.min #tab{display:block}
   }
   function setSetup(on){
     document.body.classList.toggle('setup',on);
-    if(!on) toast('Scan mode. Press H or Esc for the controls.');
+    if(!on){keepAwake(); toast('Scan mode. Press H or Esc for the controls.');}
   }
   function fullscreen(){
     var oops=function(){toast('Full screen was blocked here. Press F11 instead.')};
@@ -185,6 +194,9 @@ body.setup.min #tab{display:block}
   addEventListener('pointerup',endDrag); addEventListener('pointercancel',endDrag);
   addEventListener('blur',endDrag); box.addEventListener('lostpointercapture',endDrag);
   document.addEventListener('visibilitychange',endDrag);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden) keepAwake()});
+  addEventListener('pointerdown',function(){keepAwake()},{once:true});
+  addEventListener('keydown',function(){keepAwake()},{once:true});
 
   // controls
   $('by').addEventListener('input',function(e){S.by=+e.target.value;apply();save()});
